@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quest Tracker API Tester</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .auth-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #3498db;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .endpoint:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .method {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+            min-width: 60px;
+            text-align: center;
+        }
+        .get { background: #28a745; }
+        .post { background: #dc3545; }
+        .put { background: #ffc107; color: #333; }
+
+        input, select, button, textarea {
+            padding: 10px;
+            margin: 8px 5px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input[type="text"], input[type="number"], select, textarea {
+            min-width: 200px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            resize: vertical;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        button:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .btn-success { background: #28a745; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-danger { background: #dc3545; }
+
+        .response {
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 2px solid #34495e;
+        }
+        .status-200 { border-left: 6px solid #28a745; }
+        .status-201 { border-left: 6px solid #28a745; }
+        .status-400 { border-left: 6px solid #ffc107; }
+        .status-401 { border-left: 6px solid #dc3545; }
+        .status-404 { border-left: 6px solid #fd7e14; }
+        .status-429 { border-left: 6px solid #e83e8c; }
+        .status-500 { border-left: 6px solid #dc3545; }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+        }
+
+        .quick-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .quick-test {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quick-test:hover {
+            background: #bbdefb;
+            transform: translateY(-2px);
+        }
+        .quick-test h4 {
+            margin: 0 0 10px 0;
+            color: #1976d2;
+        }
+
+        .curl-example {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .copy-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            float: right;
+            margin-top: -40px;
+            margin-right: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .api-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .api-info h4 {
+            color: #0c5460;
+            margin-top: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #495057;
+        }
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .quick-tests { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 Quest Tracker API Tester</h1>
+        <p class="subtitle">Test your Quest Tracker API endpoints with this interactive interface</p>
+
+        <div class="auth-section">
+            <h3>🔑 API Authentication</h3>
+            <p>Enter your API key to authenticate with the Quest Tracker API:</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>API Key:</label>
+                    <input type="text" id="apiKey" value="demo_key_12345" placeholder="Enter your API key">
+                    <button onclick="testAuthentication()">Test Auth</button>
+                </div>
+            </div>
+            <p><strong>Demo Keys:</strong> demo_key_12345, test_key_67890, student_key_abcde</p>
+        </div>
+
+        <div class="api-info">
+            <h4>📡 Server Information</h4>
+            <div class="controls">
+                <button onclick="getServerInfo()">📊 Server Status</button>
+                <button onclick="getApiDocs()">📖 API Documentation</button>
+                <button onclick="getHealthCheck()">❤️ Health Check</button>
+                <button onclick="getStats()">📈 Server Stats</button>
+            </div>
+        </div>
+
+        <div class="quick-tests">
+            <div class="quick-test" onclick="quickTestFlow()">
+                <h4>🚀 Quick Test Flow</h4>
+                <p>Run all main endpoints in sequence</p>
+            </div>
+            <div class="quick-test" onclick="testErrorHandling()">
+                <h4>❌ Error Testing</h4>
+                <p>Test error responses and edge cases</p>
+            </div>
+            <div class="quick-test" onclick="performanceTest()">
+                <h4>⚡ Performance Test</h4>
+                <p>Test API response times</p>
+            </div>
+            <div class="quick-test" onclick="authenticationTest()">
+                <h4>🔐 Auth Test</h4>
+                <p>Test various authentication scenarios</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>🎯 Quest Endpoints</h2>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>/api/quests</strong>
+            <p>Get all quests with optional filtering and sorting</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Status:</label>
+                    <select id="questStatus">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Priority:</label>
+                    <select id="questPriority">
+                        <option value="">All Priorities</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Category:</label>
+                    <select id="questCategory">
+                        <option value="">All Categories</option>
+                        <option value="work">Work</option>
+                        <option value="health">Health</option>
+                        <option value="personal">Personal</option>
+                        <option value="learning">Learning</option>
+                        <option value="creative">Creative</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Sort By:</label>
+                    <select id="questSortBy">
+                        <option value="created_at">Created Date</option>
+                        <option value="priority">Priority</option>
+                        <option value="deadline">Deadline</option>
+                        <option value="xp_reward">XP Reward</option>
+                    </select>
+                </div>
+                <button onclick="testQuests()">🔍 Get Quests</button>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>/api/quests/:id</strong>
+            <p>Get specific quest by ID with detailed information</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Quest ID:</label>
+                    <input type="number" id="questId" value="1" min="1" placeholder="Quest ID">
+                    <button onclick="testQuestById()">📋 Get Quest Details</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <strong>/api/quests/:id/complete</strong>
+            <p>Mark a quest as completed and earn XP rewards</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Quest ID:</label>
+                    <input type="number" id="completeQuestId" value="1" min="1" placeholder="Quest ID">
+                    <button onclick="completeQuest()">✅ Complete Quest</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <strong>/api/quests</strong>
+            <p>Create a new quest (bonus endpoint)</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Title:</label>
+                    <input type="text" id="newQuestTitle" placeholder="Quest title" value="Test My New Quest">
+                </div>
+                <div class="control-group">
+                    <label>Category:</label>
+                    <select id="newQuestCategory">
+                        <option value="personal">Personal</option>
+                        <option value="work">Work</option>
+                        <option value="health">Health</option>
+                        <option value="learning">Learning</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Priority:</label>
+                    <select id="newQuestPriority">
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                <button onclick="createQuest()">➕ Create Quest</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>👤 Player Endpoints</h2>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>/api/players/:username</strong>
+            <p>Get player profile, statistics, and quest progress</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Username:</label>
+                    <input type="text" id="playerUsername" value="alex" placeholder="Username">
+                </div>
+                <div class="control-group">
+                    <label><input type="checkbox" id="includeQuests"> Include quest details</label>
+                </div>
+                <div class="control-group">
+                    <label><input type="checkbox" id="includeStats" checked> Include statistics</label>
+                </div>
+                <button onclick="testPlayer()">👤 Get Player</button>
+            </div>
+            <p><strong>Available players:</strong> alex, jordan, sam, demo</p>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>/api/players</strong>
+            <p>Get leaderboard with player rankings</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Sort By:</label>
+                    <select id="playerSortBy">
+                        <option value="level">Level</option>
+                        <option value="xp">Total XP</option>
+                        <option value="streak">Current Streak</option>
+                        <option value="activity">Activity Score</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Limit:</label>
+                    <input type="number" id="playerLimit" value="10" min="1" max="50">
+                </div>
+                <button onclick="testPlayersLeaderboard()">🏆 Get Leaderboard</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>📂 Category Endpoints</h2>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>/api/categories</strong>
+            <p>Get quest categories with statistics and insights</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Search:</label>
+                    <input type="text" id="categorySearch" placeholder="Search categories">
+                </div>
+                <div class="control-group">
+                    <label><input type="checkbox" id="includeStatsCategory"> Include statistics</label>
+                </div>
+                <div class="control-group">
+                    <label>Sort By:</label>
+                    <select id="categorySortBy">
+                        <option value="name">Name</option>
+                        <option value="popularity">Popularity</option>
+                        <option value="xp_multiplier">XP Multiplier</option>
+                    </select>
+                </div>
+                <button onclick="testCategories()">📂 Get Categories</button>
+            </div>
+        </div>
+
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <strong>/api/categories/:id</strong>
+            <p>Get detailed category information and quest suggestions</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Category:</label>
+                    <select id="categoryId">
+                        <option value="work">Work</option>
+                        <option value="health">Health</option>
+                        <option value="personal">Personal</option>
+                        <option value="learning">Learning</option>
+                        <option value="creative">Creative</option>
+                        <option value="finance">Finance</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label><input type="checkbox" id="includeCategoryQuests"> Include quest examples</label>
+                </div>
+                <button onclick="testCategoryById()">📋 Get Category Details</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>📡 API Response</h2>
+        <div class="stats" id="requestStats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalRequests">0</div>
+                <div class="stat-label">Total Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="successfulRequests">0</div>
+                <div class="stat-label">Successful</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgResponseTime">0ms</div>
+                <div class="stat-label">Avg Response Time</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lastStatusCode">-</div>
+                <div class="stat-label">Last Status</div>
+            </div>
+        </div>
+        <div id="response" class="response">Click any test button to see API response here...</div>
+    </div>
+
+    <script>
+        const baseUrl = window.location.origin;
+        let requestStats = {
+            total: 0,
+            successful: 0,
+            responseTimes: [],
+            lastStatus: null
+        };
+
+        async function makeRequest(endpoint, params = {}, method = 'GET', body = null) {
+            const apiKey = document.getElementById('apiKey').value;
+            const startTime = performance.now();
+            requestStats.total++;
+
+            try {
+                let url, options;
+
+                if (method === 'GET') {
+                    params.api_key = apiKey;
+                    url = new URL(endpoint, baseUrl);
+                    Object.keys(params).forEach(key => {
+                        if (params[key] !== null && params[key] !== '') {
+                            url.searchParams.append(key, params[key]);
+                        }
+                    });
+                    options = { method: 'GET' };
+                } else {
+                    url = new URL(endpoint, baseUrl);
+                    url.searchParams.append('api_key', apiKey);
+                    options = {
+                        method: method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-API-Key': apiKey
+                        }
+                    };
+                    if (body) {
+                        options.body = JSON.stringify(body);
+                    }
+                }
+
+                const response = await fetch(url, options);
+                const data = await response.json();
+                const responseTime = performance.now() - startTime;
+
+                requestStats.responseTimes.push(responseTime);
+                requestStats.lastStatus = response.status;
+                if (response.ok) requestStats.successful++;
+
+                displayResponse(response.status, data, url.toString(), responseTime);
+                updateRequestStats();
+
+                return { response, data };
+
+            } catch (error) {
+                const responseTime = performance.now() - startTime;
+                requestStats.responseTimes.push(responseTime);
+                requestStats.lastStatus = 0;
+
+                displayResponse(0, { error: 'Network Error', message: error.message }, endpoint, responseTime);
+                updateRequestStats();
+                throw error;
+            }
+        }
+
+        function displayResponse(status, data, url, responseTime) {
+            const responseDiv = document.getElementById('response');
+            responseDiv.className = `response status-${status}`;
+
+            const timestamp = new Date().toLocaleTimeString();
+            const statusText = status === 0 ? 'NETWORK ERROR' :
+                              status < 300 ? 'SUCCESS' :
+                              status < 400 ? 'REDIRECT' :
+                              status < 500 ? 'CLIENT ERROR' : 'SERVER ERROR';
+
+            responseDiv.textContent = `[${timestamp}] ${statusText} (${Math.round(responseTime)}ms)\n` +
+                                    `Status: ${status}\n` +
+                                    `URL: ${url}\n\n` +
+                                    `${JSON.stringify(data, null, 2)}`;
+        }
+
+        function updateRequestStats() {
+            document.getElementById('totalRequests').textContent = requestStats.total;
+            document.getElementById('successfulRequests').textContent = requestStats.successful;
+
+            const avgTime = requestStats.responseTimes.length > 0
+                ? Math.round(requestStats.responseTimes.reduce((a, b) => a + b, 0) / requestStats.responseTimes.length)
+                : 0;
+            document.getElementById('avgResponseTime').textContent = avgTime + 'ms';
+            document.getElementById('lastStatusCode').textContent = requestStats.lastStatus || '-';
+        }
+
+        // API Testing Functions
+        async function testAuthentication() {
+            await makeRequest('/api/quests/1');
+        }
+
+        async function getServerInfo() {
+            await makeRequest('/');
+        }
+
+        async function getApiDocs() {
+            await makeRequest('/api/docs');
+        }
+
+        async function getHealthCheck() {
+            await makeRequest('/health');
+        }
+
+        async function getStats() {
+            await makeRequest('/api/stats');
+        }
+
+        async function testQuests() {
+            const status = document.getElementById('questStatus').value;
+            const priority = document.getElementById('questPriority').value;
+            const category = document.getElementById('questCategory').value;
+            const sortBy = document.getElementById('questSortBy').value;
+
+            await makeRequest('/api/quests', {
+                status,
+                priority,
+                category,
+                sort_by: sortBy,
+                order: 'desc',
+                limit: 10
+            });
+        }
+
+        async function testQuestById() {
+            const id = document.getElementById('questId').value;
+            await makeRequest(`/api/quests/${id}`);
+        }
+
+        async function completeQuest() {
+            const id = document.getElementById('completeQuestId').value;
+            await makeRequest(`/api/quests/${id}/complete`, {}, 'POST');
+        }
+
+        async function createQuest() {
+            const title = document.getElementById('newQuestTitle').value;
+            const category = document.getElementById('newQuestCategory').value;
+            const priority = document.getElementById('newQuestPriority').value;
+
+            const questData = {
+                title: title,
+                description: `A test quest created via the API tester`,
+                category: category,
+                priority: priority,
+                estimated_time: 30,
+                tags: ['api-test', category]
+            };
+
+            await makeRequest('/api/quests', {}, 'POST', questData);
+        }
+
+        async function testPlayer() {
+            const username = document.getElementById('playerUsername').value;
+            const includeQuests = document.getElementById('includeQuests').checked;
+            const includeStats = document.getElementById('includeStats').checked;
+
+            await makeRequest(`/api/players/${username}`, {
+                include_quests: includeQuests ? 'true' : 'false',
+                include_stats: includeStats ? 'true' : 'false'
+            });
+        }
+
+        async function testPlayersLeaderboard() {
+            const sortBy = document.getElementById('playerSortBy').value;
+            const limit = document.getElementById('playerLimit').value;
+
+            await makeRequest('/api/players', {
+                sort_by: sortBy,
+                order: 'desc',
+                limit: limit
+            });
+        }
+
+        async function testCategories() {
+            const search = document.getElementById('categorySearch').value;
+            const includeStats = document.getElementById('includeStatsCategory').checked;
+            const sortBy = document.getElementById('categorySortBy').value;
+
+            await makeRequest('/api/categories', {
+                search,
+                include_stats: includeStats ? 'true' : 'false',
+                sort_by: sortBy
+            });
+        }
+
+        async function testCategoryById() {
+            const id = document.getElementById('categoryId').value;
+            const includeQuests = document.getElementById('includeCategoryQuests').checked;
+
+            await makeRequest(`/api/categories/${id}`, {
+                include_quests: includeQuests ? 'true' : 'false'
+            });
+        }
+
+        // Quick Test Functions
+        async function quickTestFlow() {
+            console.log('🚀 Starting quick test flow...');
+
+            // Test authentication
+            await makeRequest('/health');
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Test main endpoints
+            await makeRequest('/api/quests', { limit: 5 });
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            await makeRequest('/api/quests/1');
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            await makeRequest('/api/players/alex');
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            await makeRequest('/api/categories');
+
+            alert('✅ Quick test flow completed! Check the responses above.');
+        }
+
+        async function testErrorHandling() {
+            console.log('❌ Testing error scenarios...');
+
+            // Test invalid quest ID
+            await makeRequest('/api/quests/999');
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Test invalid player
+            await makeRequest('/api/players/nonexistent');
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Test invalid category
+            await makeRequest('/api/categories/invalid');
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Test without API key
+            const originalKey = document.getElementById('apiKey').value;
+            document.getElementById('apiKey').value = '';
+            await makeRequest('/api/quests/1');
+            document.getElementById('apiKey').value = originalKey;
+
+            alert('❌ Error testing completed! Check various error responses above.');
+        }
+
+        async function performanceTest() {
+            console.log('⚡ Running performance test...');
+            const startTime = performance.now();
+
+            const promises = [
+                makeRequest('/api/quests'),
+                makeRequest('/api/players/alex'),
+                makeRequest('/api/categories'),
+                makeRequest('/api/quests/1'),
+                makeRequest('/api/players/jordan')
+            ];
+
+            await Promise.all(promises);
+            const totalTime = performance.now() - startTime;
+
+            alert(`⚡ Performance test completed in ${Math.round(totalTime)}ms\n` +
+                  `Average response time: ${Math.round(totalTime / promises.length)}ms per request`);
+        }
+
+        async function authenticationTest() {
+            console.log('🔐 Testing authentication...');
+
+            const originalKey = document.getElementById('apiKey').value;
+
+            // Test valid key
+            document.getElementById('apiKey').value = 'demo_key_12345';
+            await makeRequest('/api/quests/1');
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Test invalid key
+            document.getElementById('apiKey').value = 'invalid_key';
+            await makeRequest('/api/quests/1');
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Test missing key
+            document.getElementById('apiKey').value = '';
+            await makeRequest('/api/quests/1');
+
+            // Restore original key
+            document.getElementById('apiKey').value = originalKey;
+
+            alert('🔐 Authentication test completed! Check the auth responses above.');
+        }
+
+        // Initialize
+        window.onload = () => {
+            // Test API on page load
+            getServerInfo();
+        };
+    </script>
+</body>
+</html>
